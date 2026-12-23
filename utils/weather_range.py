@@ -156,9 +156,9 @@ def resolve_weather_range(query: str, now: date | datetime | None = None) -> Wea
         return result(start, end, "、".join(labels[offset] for offset in sorted(set(offsets))))
 
     # “下周天气”的“天”属于“天气”，不是“星期天”。
-    week_match = re.search(r"(下下|下|本|这)?(?:周|星期)([一二三四五六日末]|天(?!气))?", text)
+    week_match = re.search(r"(下下|下|上|本|这)?(?:周|星期)([一二三四五六日末]|天(?!气))?", text)
     if week_match:
-        shift = {"下下": 2, "下": 1}.get(week_match[1], 0)
+        shift = {"下下": 2, "下": 1, "上": -1}.get(week_match[1], 0)
         monday = today - timedelta(days=today.weekday()) + timedelta(weeks=shift)
         weekday = week_match[2]
         if weekday:
