@@ -38,6 +38,7 @@ async def test_clear_but_complex_preference_skips_intent_model_and_uses_one_extr
     "北京冷吗", "北京要不要穿羽绒服", "北京的交通怎么选", "看看北京的天气和交通",
     "请问北京现在穿什么衣服合适", "我想知道北京现在穿什么衣服合适",
     "能不能帮我查一下北京现在多少度", "麻烦你看看北京天气",
+    "北京昨天天气怎么样", "北京前天天气怎么样",
 ])
 def test_common_information_expressions_have_no_model_routing_gap(query):
     result = _fast_match(query)
