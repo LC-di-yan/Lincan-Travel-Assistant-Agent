@@ -141,7 +141,8 @@ def resolve_weather_range(query: str, now: date | datetime | None = None) -> Wea
             return result(today, today, "指定日期", "日期无效，请提供有效的年月日。")
         return result(start, start, start.isoformat())
 
-    relative = [("大后天", 3), ("后天", 2), ("明天", 1), ("明日", 1), ("今天", 0), ("今日", 0), ("昨天", -1), ("昨日", -1)]
+    relative = [("大后天", 3), ("后天", 2), ("明天", 1), ("明日", 1), ("今天", 0), ("今日", 0),
+                ("昨天", -1), ("昨日", -1), ("大前天", -3), ("前天", -2), ("前日", -2)]
     offsets = []
     remaining = text
     for word, offset in relative:
@@ -152,7 +153,7 @@ def resolve_weather_range(query: str, now: date | datetime | None = None) -> Wea
         offsets.extend([0, 1])
     if offsets:
         start, end = today + timedelta(days=min(offsets)), today + timedelta(days=max(offsets))
-        labels = {-1: "昨天", 0: "今天", 1: "明天", 2: "后天", 3: "大后天"}
+        labels = {-3: "大前天", -2: "前天", -1: "昨天", 0: "今天", 1: "明天", 2: "后天", 3: "大后天"}
         return result(start, end, "、".join(labels[offset] for offset in sorted(set(offsets))))
 
     # “下周天气”的“天”属于“天气”，不是“星期天”。
