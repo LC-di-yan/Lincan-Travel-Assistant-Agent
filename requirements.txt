@@ -39,3 +39,6 @@ pytest-asyncio>=0.23.0
 
 # environment variables
 python-dotenv>=1.0.0
+
+# YAML frontmatter（utils/skill_loader 解析技能描述直接依赖）
+PyYAML>=6.0
