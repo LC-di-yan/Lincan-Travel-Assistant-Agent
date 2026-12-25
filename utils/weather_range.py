@@ -76,6 +76,9 @@ def resolve_weather_range(query: str, now: date | datetime | None = None) -> Wea
     else:
         today = now
     text = re.sub(r"\s+", "", query or "")
+    # 时间后缀归一：明早/明晚按明天、今早/今晚按今天解析（与车票、行程解析保持一致）
+    for _raw, _day in (("明早", "明天"), ("明晚", "明天"), ("今早", "今天"), ("今晚", "今天")):
+        text = text.replace(_raw, _day)
 
     def result(start: date, end: date, label: str, error: str = "") -> WeatherRange:
         return WeatherRange(today, start, end, label, explicit=True, error=error)
