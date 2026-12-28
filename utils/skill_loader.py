@@ -1,6 +1,6 @@
 import os
 import yaml
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 class SkillLoader:
     """加载 .claude/skills 下的技能描述"""

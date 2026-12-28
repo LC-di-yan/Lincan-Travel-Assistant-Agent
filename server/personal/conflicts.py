@@ -1,7 +1,7 @@
 """确定性日程冲突规则。粗粒度输入从不当作全天硬占用。"""
 from bisect import bisect_left
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 from zoneinfo import ZoneInfo
@@ -255,4 +255,4 @@ def quote_expiry(snapshot: PlanSnapshot, now):
     if not option:
         return None, False
     expiries = [q.valid_until for q in option.quotes]
-    return min((date for date in expiries if date > now), default=None), any(date <= now for date in expiries)
+    return min((expiry for expiry in expiries if expiry > now), default=None), any(expiry <= now for expiry in expiries)

@@ -7,7 +7,7 @@ Skills 与核心 Agent 均继承此类，不再 import 框架的基类。
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 
 class SkillAgentBase:

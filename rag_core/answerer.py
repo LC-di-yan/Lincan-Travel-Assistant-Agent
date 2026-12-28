@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 from utils.as_compat import as_messages
 from utils.llm_response import extract_json_object, extract_llm_text

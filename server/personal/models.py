@@ -1,5 +1,5 @@
 """行程快照、时间精度及个人中心写入协议。"""
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, timedelta
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID, uuid4

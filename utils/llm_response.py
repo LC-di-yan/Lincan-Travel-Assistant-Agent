@@ -6,7 +6,6 @@ LLM 响应提取工具
 2.0 升级后本模块只是 utils/as_compat.chat_text 的薄委托（升级计划 §4.P1-4），
 保留原函数名与语义：.text 优先 → .content → thinking-only 返回 fallback。
 """
-import json
 import logging
 from typing import Any, Optional
 

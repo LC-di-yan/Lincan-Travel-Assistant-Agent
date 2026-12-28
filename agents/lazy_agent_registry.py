@@ -5,7 +5,6 @@
 基于 .claude/skills 目录结构的插件化加载机制
 """
 import asyncio
-import os
 import sys
 import json
 import importlib.util

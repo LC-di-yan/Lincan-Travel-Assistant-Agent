@@ -5,7 +5,6 @@
 import asyncio
 import json
 import sys
-import os
 from pathlib import Path
 
 # Add project root to sys.path
@@ -16,8 +15,6 @@ sys.path.insert(0, str(project_root))
 parent_dir = Path(__file__).parent.parent.parent.parent
 if str(parent_dir) not in sys.path:
     sys.path.insert(0, str(parent_dir))
-
-from agentscope.message import Msg  # 仅类型注解
 
 
 from utils.as_compat import build_chat_model, mk_msg, msg_json

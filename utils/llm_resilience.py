@@ -3,10 +3,9 @@ LLM 连接与可用性：重试退避、可重试错误判断、健康检查
 """
 import asyncio
 import logging
-import time
 from typing import TypeVar, Callable, Awaitable, Tuple
 
-from .circuit_breaker import CircuitBreaker, CircuitOpenError
+from .circuit_breaker import CircuitOpenError
 from .llm_response import extract_llm_text
 
 logger = logging.getLogger(__name__)
@@ -89,7 +88,7 @@ async def run_health_check(
         (success, message)
     """
     try:
-        from agentscope.model import OpenAIChatModel
+        from agentscope.model import OpenAIChatModel  # noqa: F401  可用性探测，ImportError 走下方分支
     except ImportError:
         return False, "AgentScope not installed"
 

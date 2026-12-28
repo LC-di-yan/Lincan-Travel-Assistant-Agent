@@ -2,7 +2,7 @@
 行程规划智能体
 """
 from agentscope.message import Msg
-from typing import Optional, Union, List, Dict, Any
+from typing import Optional, Union, List
 
 from agents.base import SkillAgentBase
 from utils.as_compat import mk_msg, msg_text, as_messages

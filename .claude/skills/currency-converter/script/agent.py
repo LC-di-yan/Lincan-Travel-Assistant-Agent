@@ -16,7 +16,7 @@ from utils.provider_http import provider_client
 import time as _time
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from threading import Lock
-from utils.currency_parser import CURRENCY_MAP, parse_currency
+from utils.currency_parser import parse_currency
 
 from utils.llm_response import extract_llm_json
 from utils.as_compat import mk_msg, msg_text, as_messages

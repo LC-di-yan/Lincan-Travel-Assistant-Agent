@@ -19,7 +19,6 @@ from typing import Any, Dict, List, Optional
 
 from utils.decision_engine import DecisionEngine, get_engine
 from utils.decision_schema import (
-    GATE_TO_INTENT,
     INTENT_TO_AGENT,
     RESCUEABLE_INTENTS,
     RISKY_AGENTS,

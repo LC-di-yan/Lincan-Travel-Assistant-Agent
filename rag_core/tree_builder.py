@@ -18,7 +18,7 @@ import logging
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -181,7 +181,6 @@ def build_doc(path: Path, use_llm: bool = False) -> dict:
             "line_range": list(h1["line_range"]),
             "children": [],
         }
-        ctx = {"path_lines": lines}
         for h2 in h1["children"]:
             h2["path_lines"] = lines
             node["children"].append({
