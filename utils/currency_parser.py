@@ -4,7 +4,8 @@ from decimal import Decimal, InvalidOperation
 
 
 CURRENCY_MAP = {
-    "人民币": "CNY", "元": "CNY", "块": "CNY", "美元": "USD", "美金": "USD", "刀": "USD",
+    "人民币": "CNY", "元": "CNY", "块": "CNY", "元人民币": "CNY", "块人民币": "CNY",
+    "美元": "USD", "美金": "USD", "刀": "USD",
     "欧元": "EUR", "英镑": "GBP", "日元": "JPY", "日币": "JPY", "韩元": "KRW",
     "港币": "HKD", "港元": "HKD", "新台币": "TWD", "台币": "TWD",
     "新加坡元": "SGD", "新币": "SGD", "泰铢": "THB", "澳元": "AUD", "加元": "CAD",

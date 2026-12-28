@@ -40,6 +40,8 @@ def skill(name):
     (".5美元多少人民币", "USD", "CNY", .5),
     (".25美元兑人民币", "USD", "CNY", .25),
     ("100美元能换多少人民币", "USD", "CNY", 100),
+    ("100元人民币换多少港币", "CNY", "HKD", 100),
+    ("100块人民币换港币", "CNY", "HKD", 100),
 ])
 def test_currency_parser_shared_with_routing(query, src, dst, amount):
     assert parse_currency(query) == _extract_currency(query) == {"from_currency": src, "to_currency": dst, "amount": amount}
