@@ -124,6 +124,8 @@ _ROUTE_OTHER = re.compile(
 
 
 def _statement_parts(query):
+    if not isinstance(query, str):
+        return None
     q = query.strip().strip("。.!！ ")
     q = _SAVE_PREFIX.sub("", q)
     q = re.sub(r"(另外|此外|同时)[，,:： ]+(?=我)", r"\1", q)
@@ -162,7 +164,7 @@ def parse_preference(query: str):
 
 
 def explicitly_remembers_preference(query: str) -> bool:
-    return bool(_SAVE_PREFIX.match(query.strip()))
+    return isinstance(query, str) and bool(_SAVE_PREFIX.match(query.strip()))
 
 
 def can_route_preference_statement(query: str) -> bool:

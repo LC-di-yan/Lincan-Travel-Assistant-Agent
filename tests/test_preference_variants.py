@@ -10,7 +10,7 @@ from agents.intention_agent import IntentionAgent
 from agents.orchestration_agent import OrchestrationAgent
 from context.memory_manager import MemoryManager
 from utils.as_compat import mk_msg, msg_json
-from utils.preference_parser import can_route_preference_statement, parse_preference
+from utils.preference_parser import can_route_preference_statement, explicitly_remembers_preference, parse_preference
 
 
 @pytest.mark.parametrize("query,value", [
@@ -286,3 +286,10 @@ async def test_common_preference_variants_complete_without_model_calls(monkeypat
 def test_explicit_preference_setting_is_not_mistaken_for_an_external_settings_task(query):
     assert parse_preference(query)
     assert can_route_preference_statement(query)
+
+
+@pytest.mark.parametrize("query", [None, "", "   ", 12345, ["我喜欢汉庭"]])
+def test_preference_parsers_degrade_gracefully_for_non_text(query):
+    assert parse_preference(query) is None
+    assert can_route_preference_statement(query) is False
+    assert explicitly_remembers_preference(query) is False
