@@ -214,6 +214,20 @@ async def test_fast_expense_preserves_currency_and_date(tmp_path):
         assert _fast_match(f"昨天打车花了{text}，记一笔") is None
 
 
+@pytest.mark.parametrize("text,amount,currency", [
+    ("记一笔88元人民币", 88.0, "CNY"),
+    ("记一笔100块人民币", 100.0, "CNY"),
+    ("记一笔午餐66元人民币", 66.0, "CNY"),
+])
+def test_expense_accepts_compound_cny_suffix(text, amount, currency):
+    from utils.expense_commands import parse_expense_command
+
+    parsed = parse_expense_command(text)
+    assert parsed["kind"] == "record"
+    assert parsed["items"][0]["amount"] == amount
+    assert parsed["items"][0]["currency"] == currency
+
+
 def test_expense_summary_must_not_sum_different_currencies():
     agent = load_skill("expense-tracker").ExpenseTrackerAgent()
     result = agent._query_expenses({}, [{"amount": 100, "currency": "USD"}, {"amount": 100, "currency": "CNY"}])
