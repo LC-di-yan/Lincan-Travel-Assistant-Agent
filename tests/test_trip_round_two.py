@@ -360,6 +360,14 @@ def test_ambiguous_budget_stays_pending_until_corrected_and_does_not_set_hard_so
     assert resolve_trip_turn(identical, first.request, now=NOW).request == first.request
 
 
+def test_colloquial_lichai_weekday_resolves_to_a_real_date():
+    draft = resolve_trip_turn("礼拜天从广州去上海出差，1人", now=NOW)
+    assert draft is not None
+    assert draft.request.depart_date.isoformat() == "2026-11-22"
+    follow = resolve_trip_turn("下礼拜三从北京去深圳出差，1人", now=NOW)
+    assert follow.request.depart_date.isoformat() == "2026-11-25"
+
+
 def test_clearing_hotel_budget_never_removes_total_budget_and_unsupported_hard_constraint_asks():
     draft = resolve_trip_turn(FULL["turns"][0] + "酒店预算350元", now=NOW)
     assert str(draft.request.nightly_limit.amount) == "350"

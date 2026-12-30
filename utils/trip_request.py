@@ -18,7 +18,7 @@ _PAIR = re.compile(rf"(?P<origin>{_CITY})市?\s*(?:出发)?\s*(?:去|到|至|前
 _DATE = re.compile(
     r"(?<![\d:])(?:\d{4}[-/年])?\d{1,2}[-/月]\d{1,2}(?:日|号)?(?![\d:])|"
     r"(?<!\d)\d{1,2}(?:日|号)|大后天|后天|明天|明早|明晚|今天|今早|今晚|"
-    r"(?:下下|下|本|这)?(?:周|星期)[一二三四五六日天末]?"
+    r"(?:下下|下|本|这)?(?:周|星期|礼拜)[一二三四五六日天末]?"
 )
 _AMOUNT = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?"
 _CURRENCY = r"人民币|元|块|CNY|RMB|美元|USD|欧元|EUR|港币|HKD|日元|JPY"
@@ -121,7 +121,7 @@ class TripTurn:
 
 def _date(token: str, today: date, anchor: date | None = None) -> date | None:
     token = {"明早": "明天", "明晚": "明天", "今早": "今天", "今晚": "今天"}.get(token, token)
-    if anchor and re.fullmatch(r"(?:周|星期)[一二三四五六日天]", token):
+    if anchor and re.fullmatch(r"(?:周|星期|礼拜)[一二三四五六日天]", token):
         offset = "一二三四五六日".index(token[-1].replace("天", "日"))
         result = anchor - timedelta(days=anchor.weekday()) + timedelta(days=offset)
         return result if result >= anchor else result + timedelta(days=7)

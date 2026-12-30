@@ -114,6 +114,7 @@ def test_ticket_request_without_route_preserves_pending_endpoints():
 @pytest.mark.parametrize("text,expected", [
     ("", ""), ("上海", ""), ("明天", "2026-11-20"), ("明早", "2026-11-20"),
     ("后天", "2026-11-21"), ("11月20日", "2026-11-20"), ("2026-11-20", "2026-11-20"),
+    ("礼拜五", "2026-11-20"), ("下礼拜天", "2026-11-29"),
     ("2026-02-30", ""), ("明天或后天", ""), ("国庆", ""),
 ])
 def test_shared_train_date_parser_never_guesses_an_omitted_day(text, expected):
