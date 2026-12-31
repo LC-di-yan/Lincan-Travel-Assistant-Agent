@@ -17,7 +17,7 @@ from utils.weather_range import _number, resolve_weather_range, shanghai_now
 _PAIR = re.compile(rf"(?P<origin>{_CITY})市?\s*(?:出发)?\s*(?:去|到|至|前往|飞往)\s*(?P<destination>{_CITY})市?")
 _DATE = re.compile(
     r"(?<![\d:])(?:\d{4}[-/年])?\d{1,2}[-/月]\d{1,2}(?:日|号)?(?![\d:])|"
-    r"(?<!\d)\d{1,2}(?:日|号)|大后天|后天|明天|明早|明晚|今天|今早|今晚|"
+    r"下个?月\d{1,2}(?:日|号)?|(?<!\d)\d{1,2}(?:日|号)|大后天|后天|明天|明早|明晚|今天|今早|今晚|"
     r"(?:下下|下|本|这)?(?:周|星期|礼拜)[一二三四五六日天末]?"
 )
 _AMOUNT = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?"

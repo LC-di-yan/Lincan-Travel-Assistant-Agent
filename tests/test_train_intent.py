@@ -1,5 +1,5 @@
 """Offline checks for deterministic, single-task train intent parsing."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -119,6 +119,12 @@ def test_ticket_request_without_route_preserves_pending_endpoints():
 ])
 def test_shared_train_date_parser_never_guesses_an_omitted_day(text, expected):
     assert train_intent.parse_train_date(text) == expected
+
+
+def test_train_bare_day_rolls_to_next_valid_month():
+    # 2 月没有 31/30 号时滚动到 3 月，而不是回退成空/今天。
+    assert train_intent.parse_train_date("31号", now=date(2027, 2, 15)) == "2027-03-31"
+    assert train_intent.parse_train_date("30号", now=date(2027, 2, 15)) == "2027-03-30"
 
 
 def test_shared_train_date_parser_accepts_explicit_clock():

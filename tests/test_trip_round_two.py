@@ -2,6 +2,7 @@ import asyncio
 import importlib
 import json
 from dataclasses import replace
+from datetime import datetime
 from types import SimpleNamespace
 
 import httpx
@@ -366,6 +367,13 @@ def test_colloquial_lichai_weekday_resolves_to_a_real_date():
     assert draft.request.depart_date.isoformat() == "2026-11-22"
     follow = resolve_trip_turn("下礼拜三从北京去深圳出差，1人", now=NOW)
     assert follow.request.depart_date.isoformat() == "2026-11-25"
+
+
+def test_trip_next_month_day_keeps_the_month_modifier():
+    # 「下个月3号」不能在月初被解析成本月 3 号；锚点 2027-01-01 → 2027-02-03。
+    turn = resolve_trip_turn("下个月3号从广州去上海出差，1人", now=datetime(2027, 1, 1, 12, 0))
+    assert turn is not None
+    assert turn.request.depart_date.isoformat() == "2027-02-03"
 
 
 def test_clearing_hotel_budget_never_removes_total_budget_and_unsupported_hard_constraint_asks():

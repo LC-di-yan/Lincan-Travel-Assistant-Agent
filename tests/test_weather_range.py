@@ -85,6 +85,25 @@ def test_invalid_date_request_never_silently_selects_current_weather(query):
     assert not requested.include_current
 
 
+@pytest.mark.parametrize("anchor,query,start", [
+    (date(2026, 12, 31), "明天", "2027-01-01"),
+    (date(2026, 12, 31), "后天", "2027-01-02"),
+    (date(2026, 12, 31), "下周三", "2027-01-06"),
+    (date(2026, 12, 31), "下个月3号", "2027-01-03"),
+    (date(2027, 1, 1), "下个月5号", "2027-02-05"),
+    (date(2027, 1, 1), "下个月31号", "2027-03-31"),
+    (date(2027, 2, 15), "31号", "2027-03-31"),
+    (date(2027, 2, 15), "30号", "2027-03-30"),
+    (date(2027, 4, 10), "31号", "2027-05-31"),
+])
+def test_cross_month_and_year_bare_day_resolves_to_a_real_day(anchor, query, start):
+    # 裸日号在短月滚动到下一个有该日的月份；「下个月X号」锚定下月；锚点显式传入，不随 today() 漂移。
+    requested = resolve_weather_range(query, now=anchor)
+    assert not requested.error
+    assert requested.start == requested.end
+    assert requested.start.isoformat() == start
+
+
 @pytest.fixture
 def weather_agent(monkeypatch):
     import utils.weather_range as range_module
@@ -232,6 +251,13 @@ def test_time_and_location_pronouns_are_not_misidentified_as_city(weather_agent,
 
 @pytest.mark.parametrize("query,city", [("丽江未来三天天气", "丽江"), ("请问丽江天气", "丽江"), ("三亚未来3天的天气", "三亚"), ("乌鲁木齐后天穿什么", "乌鲁木齐")])
 def test_explicit_city_extraction_retains_known_and_geocoded_city_support(weather_agent, query, city):
+    assert weather_agent._extract_city_from_query(query) == city
+
+
+@pytest.mark.parametrize("query,city", [
+    ("广州市天气", "广州"), ("广州，天河区天气", "广州"), ("广州市天河区天气", "广州"), ("广州 天河区天气", "广州"),
+])
+def test_explicit_city_extraction_strips_admin_suffix(weather_agent, query, city):
     assert weather_agent._extract_city_from_query(query) == city
 
 

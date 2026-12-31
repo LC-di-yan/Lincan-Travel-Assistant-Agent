@@ -67,6 +67,23 @@ def _number(text: str) -> int:
     return total + digit
 
 
+def _first_day_on_or_after(base: date, day: int) -> date | None:
+    """Next calendar day on/after ``base`` whose day-of-month is ``day``; None within a year."""
+    year, month = base.year, base.month
+    for _ in range(12):
+        try:
+            candidate = date(year, month, day)
+        except ValueError:
+            pass
+        else:
+            if candidate >= base:
+                return candidate
+        month += 1
+        if month == 13:
+            month, year = 1, year + 1
+    return None
+
+
 def resolve_weather_range(query: str, now: date | datetime | None = None) -> WeatherRange:
     """Unqualified weather includes today; future/next N days start tomorrow."""
     if now is None:
@@ -136,12 +153,11 @@ def resolve_weather_range(query: str, now: date | datetime | None = None) -> Wea
 
     day_match = re.search(r"(?<!\d)(\d{1,2})(?:日|号)", text)
     if day_match:
-        try:
-            start = today.replace(day=int(day_match[1]))
-            if start < today:
-                next_month = (today.replace(day=28) + timedelta(days=4)).replace(day=1)
-                start = next_month.replace(day=int(day_match[1]))
-        except ValueError:
+        day = int(day_match[1])
+        # 「下个月3号」锚定下月；裸「3号」按今天所在周向后取最近一次出现。
+        base = (today.replace(day=28) + timedelta(days=4)).replace(day=1) if re.search(r"下个?月", text) else today
+        start = _first_day_on_or_after(base, day)
+        if start is None:
             return result(today, today, "指定日期", "日期无效，请提供有效的年月日。")
         return result(start, start, start.isoformat())
 
