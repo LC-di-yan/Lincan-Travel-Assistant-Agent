@@ -228,6 +228,44 @@ def test_expense_accepts_compound_cny_suffix(text, amount, currency):
     assert parsed["items"][0]["currency"] == currency
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("礼拜三打车50元", "2027-01-06"),
+    ("下礼拜三打车50元", "2027-01-06"),
+    ("礼拜天打车50元", "2027-01-03"),
+])
+def test_expense_weekday_words_resolve_to_real_day_not_today(text, expected):
+    # 锚定 2026-12-31（周四）：口语星期表述必须解析成对应周几，
+    # 而不是兜底记成今天（12-30 那轮把「礼拜三」静默写成当天）。
+    from utils.expenses import expense_fields
+
+    fields = expense_fields(text, today=date(2026, 12, 31))
+    assert fields is not None
+    assert fields["date"] == expected
+    assert fields["date"] != date(2026, 12, 31).isoformat()
+
+
+@pytest.mark.parametrize("text", ["明天打车50元", "后天打车50元", "上周打车50元", "下周打车50元"])
+def test_expense_loose_relative_date_still_falls_back_to_model(text):
+    from utils.expenses import expense_fields
+
+    assert expense_fields(text, today=date(2026, 12, 31)) is None
+
+
+def test_expense_batch_keeps_each_weekday_date():
+    from utils.expense_commands import parse_expense_command
+
+    parsed = parse_expense_command("记一笔礼拜五吃饭60元，礼拜天打车30元")
+    assert parsed["kind"] == "record"
+    assert len(parsed["items"]) == 2
+    by_label = {item["description"]: item for item in parsed["items"]}
+    assert by_label["吃饭"]["amount"] == 60.0
+    assert by_label["打车"]["amount"] == 30.0
+    for item in parsed["items"]:
+        assert "礼拜" not in item["description"]
+    # 两笔各自的星期日期不能被兜底成同一天。
+    assert by_label["吃饭"]["date"] != by_label["打车"]["date"]
+
+
 def test_expense_summary_must_not_sum_different_currencies():
     agent = load_skill("expense-tracker").ExpenseTrackerAgent()
     result = agent._query_expenses({}, [{"amount": 100, "currency": "USD"}, {"amount": 100, "currency": "CNY"}])

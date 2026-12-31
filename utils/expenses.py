@@ -3,6 +3,8 @@ from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import re
 
+from utils.weather_range import resolve_weather_range
+
 _CURRENCIES = {
     "人民币": "CNY", "美元": "USD", "美金": "USD", "欧元": "EUR", "英镑": "GBP",
     "日元": "JPY", "日币": "JPY", "韩元": "KRW", "港币": "HKD", "港元": "HKD",
@@ -15,6 +17,7 @@ _CURRENCIES = {
 }
 _ISO_CODES = set(_CURRENCIES.values())
 _CURRENCY_PATTERN = re.compile("|".join(sorted(_CURRENCIES, key=len, reverse=True)) + r"|(?<![A-Za-z])(?:" + "|".join(sorted(_ISO_CODES)) + r")(?![A-Za-z])", re.I)
+_WEEKDAY_EXPR = re.compile(r"(?:下下|下|上|本|这)?(?:周|星期|礼拜)(?:[一二三四五六日末]|天(?!气))?")
 
 
 def is_single_expense_statement(query: str, amount_token: str) -> bool:
@@ -50,9 +53,16 @@ def expense_fields(query: str, today: date | None = None) -> dict | None:
             dates.append(date(int(year) if year else today.year, int(month), int(day)))
     except ValueError:
         return None
+    if _WEEKDAY_EXPR.search(query):
+        # 「礼拜三 / 周三 / 下礼拜五」等口语星期表述与天气、车票、差旅快路径
+        # 复用同一个解析器；解析不出明确单日时交回模型，不能兜底记成今天。
+        resolved = resolve_weather_range(query, now=today)
+        if not (resolved.explicit and not resolved.error and resolved.start == resolved.end):
+            return None
+        dates.append(resolved.start)
     if len(set(dates)) > 1:
         return None
-    if not dates and re.search(r"上周|上星期|上个月|去年|明天|后天|前几天|月底|月初|\d+[天周月年]前|(?:周|星期)[一二三四五六日天]|\d{1,2}/\d{1,2}", query):
+    if not dates and re.search(r"上周|上星期|上个月|去年|明天|后天|前几天|月底|月初|\d+[天周月年]前|(?:周|星期|礼拜)[一二三四五六日天末]|\d{1,2}/\d{1,2}", query):
         return None
     return {"currency": currency, "date": (dates[0] if dates else today).isoformat()}
 
