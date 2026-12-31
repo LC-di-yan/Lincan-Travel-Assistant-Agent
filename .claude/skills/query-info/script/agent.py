@@ -682,8 +682,11 @@ class InformationQueryAgent(SkillAgentBase):
         prefix = re.sub(r"(?:下下|下|本|这)?(?:周|星期)(?:[一二三四五六日末]|天(?!气))?|大后天|后天|明天|明日|今天|今日|现在|当前|最近|未来|接下来", "", prefix)
         prefix = re.sub(r"^(?:(?:请|帮我|给我|为我|我想|想|我|问|查询|查一下|查查|查|看看|看一下|看|了解|一下|从|到|去|在|那|那么))+", "", prefix)
         prefix = re.sub(r"(?:的|起|开始|应该|怎么样|怎样|如何|呢|吧|啊|呀)+$", "", prefix)
-        if re.fullmatch(r"[\u4e00-\u9fa5]{2,10}", prefix) and not re.search(r"这里|那里|哪里|本地|当地|附近|全国|中国|国内|目的地|出差地|城市|同上|那边|这边|预报|情况|时间|天数|请|帮|推荐|查询|告诉|了解|麻烦|建议|需要|应该|衣服|的|我|你|大雨|小雨|暴雨|大雪|小雪|暴雪|晴天|阴天", prefix):
-            return prefix.removesuffix("市")
+        # 地名常带逗号/顿号夹带区名，按标点切分后取首个有效地名，避免整段含标点被判为非城市。
+        for token in re.split(r"[，,、；;：:]+", prefix):
+            token = token.removesuffix("市")
+            if re.fullmatch(r"[\u4e00-\u9fa5]{2,10}", token) and not re.search(r"这里|那里|哪里|本地|当地|附近|全国|中国|国内|目的地|出差地|城市|同上|那边|这边|预报|情况|时间|天数|请|帮|推荐|查询|告诉|了解|麻烦|建议|需要|应该|衣服|的|我|你|大雨|小雨|暴雨|大雪|小雪|暴雪|晴天|阴天", token):
+                return token
         return ""
 
     async def _web_search(self, query: str) -> Dict[str, Any]:

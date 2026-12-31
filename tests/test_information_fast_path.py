@@ -10,6 +10,7 @@ import pytest
 from agents.intention_agent import IntentionAgent, _fast_match
 from agents.orchestration_agent import OrchestrationAgent
 from utils.as_compat import mk_msg, msg_json
+from utils.information_intent import is_simple_information_request
 from utils.weather_range import resolve_weather_range
 
 
@@ -46,6 +47,14 @@ def test_common_information_expressions_have_no_model_routing_gap(query):
     assert result["reasoning"] == "确定性本地解析"
     assert [task["agent_name"] for task in result["agent_schedule"]] == ["information_query"]
     assert result["key_entities"]["destination"] == "北京"
+
+
+@pytest.mark.parametrize("query", [
+    "广州市天气", "广州 天河区天气", "广州，天河区天气", "广州市天河区天气",
+])
+def test_city_admin_suffix_does_not_leak_residue(query):
+    # 城市带 市/区 后缀或夹带区名时，不能把后缀字残留成未知条款而退回模型。
+    assert is_simple_information_request(query, ["广州"]) is True
 
 
 @pytest.mark.parametrize("query", [

@@ -29,7 +29,13 @@ _NEGATED_TASK = re.compile(r"(?:不|别|无需)(?:用|要|需要)?(?:查|搜|看
 
 @lru_cache(maxsize=4)
 def _cities_pattern(cities: tuple[str, ...]):
-    return re.compile("|".join(re.escape(city) for city in sorted(cities, key=lambda value: (-len(value), value))))
+    # 城市名后允许紧跟 市/区/县/省 行政后缀，与裸城市名一并剔除，避免后缀字残留成未知条款。
+    return re.compile(
+        "|".join(re.escape(city) + r"(?:市|区|县|省)?" for city in sorted(cities, key=lambda value: (-len(value), value)))
+    )
+
+
+_ADMIN_PLACE = re.compile(r"[\u4e00-\u9fa5]{2,4}(?:自治区|市|区|县|省)")
 
 
 def is_simple_information_request(query: str, cities) -> bool:
@@ -39,4 +45,5 @@ def is_simple_information_request(query: str, cities) -> bool:
     residue = _cities_pattern(tuple(sorted(cities))).sub("", query)
     residue = _DATE_RE.sub("", residue)
     residue = _WORDS_RE.sub("", residue)
+    residue = _ADMIN_PLACE.sub("", residue)
     return not re.sub(r"[\s，,。.!！?？、；;：:()（）\-—~～/]+", "", residue)
