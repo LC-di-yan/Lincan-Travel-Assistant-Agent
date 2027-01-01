@@ -6,7 +6,7 @@
 - LongTermMemory: JSON 文件存储（同步，开发/回退用）
 - PostgresLongTermMemory: PostgreSQL 存储（异步，生产用）
 """
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 import json
 import os
 import uuid
@@ -352,6 +352,19 @@ class LongTermMemory:
     @_memory_transaction
     def read_conversation(self, session_id, *, before=None, limit=50, check_exists=True):
         return archive.read_json_messages(self.data["chat_history"], session_id, before, limit, check_exists=check_exists)
+
+    @_memory_transaction
+    def delete_conversation(self, session_id: str) -> int:
+        """删除指定会话的聊天记录；未分类（legacy）记录不在此列。返回删除条数。"""
+        kept, removed = [], 0
+        for row in self.data["chat_history"]:
+            if isinstance(row, dict) and row.get("session_id") == session_id:
+                removed += 1
+            else:
+                kept.append(row)
+        self.data["chat_history"] = kept
+        self._save()
+        return removed
 
     @_memory_transaction
     def save_trip_history(self, trip_info: Dict[str, Any]):
@@ -736,6 +749,14 @@ class PostgresLongTermMemory:
             if not exists:
                 return None
         return archive.session_page([dict(row) for row in records], limit)
+
+    async def delete_conversation(self, session_id: str) -> int:
+        await self._ensure_user()
+        rows = await self.pool.fetch(
+            "DELETE FROM chat_messages WHERE user_id=$1 AND session_id=$2 RETURNING 1",
+            self.user_id, session_id,
+        )
+        return len(rows)
 
     # ---- 行程 ----
 

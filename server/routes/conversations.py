@@ -54,3 +54,15 @@ async def read_conversation(
         raise HTTPException(status_code=404, detail="未找到这个会话。")
     return {"id": session_id, "readonly": session_id == LEGACY_CONVERSATION,
             "messages": [public_message(row) for row in result["rows"]], "next_before": result["next_before"]}
+
+
+@router.delete("/{session_id}")
+async def delete_conversation(
+    request: Request,
+    owner: CurrentUser,
+    session_id: Annotated[str, Path(pattern=r"^(?:[\w-]{1,32}|~legacy)$")],
+):
+    if session_id == LEGACY_CONVERSATION:
+        raise HTTPException(status_code=403, detail="早期对话记录为只读归档，不能删除。")
+    removed = await _read(request, owner, "delete_conversation", session_id)
+    return {"id": session_id, "deleted": True, "messages": removed}

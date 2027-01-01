@@ -133,6 +133,43 @@ async def test_api_lists_only_the_signed_owners_conversations(tmp_path, monkeypa
         signing_key.cache_clear()
 
 
+async def test_api_can_delete_a_non_legacy_conversation(tmp_path, monkeypatch):
+    from server.app import app
+    from server.auth import signing_key
+    from server.routes import conversations
+
+    async def use_temp(owner):
+        return LongTermMemory(owner, tmp_path)
+
+    monkeypatch.setattr(conversations, "archive_for_user", use_temp)
+    monkeypatch.setenv("ALIGO_SESSION_SECRET", "s" * 32)
+    signing_key.cache_clear()
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="https://archive.test") as client:
+            owner = (await client.post("/api/identity")).json()["user_id"]
+            storage = LongTermMemory(owner, tmp_path)
+            storage.add_chat_message("user", "上海行程", "restore123")
+            storage.add_chat_message("assistant", "从哪个城市出发？", "restore123",
+                                     presentation={"status": "clarification"})
+            storage.add_chat_message("user", "早期对话", None)
+
+            listed = await client.get("/api/conversations")
+            assert {i["id"] for i in listed.json()["items"]} == {"restore123", LEGACY_CONVERSATION}
+
+            blocked = await client.delete("/api/conversations/~legacy")
+            assert blocked.status_code == 403
+
+            deleted = await client.delete("/api/conversations/restore123")
+            assert deleted.status_code == 200
+            assert deleted.json() == {"id": "restore123", "deleted": True, "messages": 2}
+
+            after = await client.get("/api/conversations")
+            assert [i["id"] for i in after.json()["items"]] == [LEGACY_CONVERSATION]
+            assert (await client.get("/api/conversations/restore123/messages")).status_code == 404
+    finally:
+        signing_key.cache_clear()
+
+
 def test_saved_cards_exclude_credentials_and_actions_that_cannot_be_replayed():
     events = Transcript()
     events.observe({"event": "complete", "data": json.dumps({"candidate_ref": "temporary",
