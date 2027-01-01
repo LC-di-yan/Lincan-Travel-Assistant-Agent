@@ -18,6 +18,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from config import NARRATION_CONFIG
 from utils.circuit_breaker import CircuitBreaker, CircuitOpenError
+from utils.llm_errors import friendly
 from server.routes.tts_personas import (
     get_persona,
     get_narration_instruction,
@@ -228,7 +229,7 @@ async def narrate(req: NarrateRequest):
             yield {
                 "event": "error",
                 "data": json.dumps(
-                    {"message": f"播报内部错误: {e}"},
+                    {"message": friendly(e)},
                     ensure_ascii=False,
                 ),
             }

@@ -20,6 +20,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from config import TTS_CONFIG
 from utils.circuit_breaker import CircuitBreaker, CircuitOpenError
+from utils.llm_errors import friendly
 from server.routes.tts_personas import get_persona, build_style, get_persona_meta
 
 logger = logging.getLogger(__name__)
@@ -221,7 +222,7 @@ async def tts(req: TTSRequest):
             yield {
                 "event": "error",
                 "data": json.dumps(
-                    {"message": f"TTS 内部错误: {e}"},
+                    {"message": friendly(e)},
                     ensure_ascii=False,
                 ),
             }
