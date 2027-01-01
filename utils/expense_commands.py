@@ -25,6 +25,13 @@ _DATE = re.compile(
 )
 _AMOUNT = re.compile(r"\d+(?:\.\d{1,2})?")
 _UNSUPPORTED_AMOUNT = re.compile(r"[-−–—负+]\s*\d|\d[.,，．]\d{3}|\d\s*[十百千万亿折%％]|[?？€£¥￥₩₹]|至少|不到|起步|左右|约|区间")
+# 币种词可能在数字前（美元50、RMB 50）也可能在后（50美元）。标签里不能残留
+# 币种代码或中文币种名；单字「元/块」不剥离，避免误伤描述正文里的同音字。
+_CURRENCY_LABEL_PATTERN = re.compile(
+    "|".join(sorted((word for word in _CURRENCIES if len(word) > 1), key=len, reverse=True))
+    + r"|(?<![A-Za-z])(?:" + "|".join(sorted(_ISO_CODES)) + r")(?![A-Za-z])",
+    re.I,
+)
 _READ = re.compile(r"(?:(?:请|帮我|我想|请帮我)?(?:查查|查询|查一下|查看|列出|统计|汇总|看一下|看下|看看)\s*.*(?:账单|支出|账本|账目|费用|花费)|(?:我)?(?:一共|总共|这个月|本月|今天|昨天|这次)?花了多少钱|(?:费用|账单|账本|支出|花费)(?:汇总|统计|明细|合计)|(?:报销统计|报销费用汇总))")
 _CATEGORIES = {
     "交通": ("打车", "地铁", "公交", "机票", "火车票", "高铁", "停车", "加油"),
@@ -84,7 +91,9 @@ def _parse_item(text, default_date=None):
         return None
     if amount <= 0:
         return None
-    label = _FILLER.sub("", raw[:matched.start()]).strip(" ：:元")
+    prefix = _FILLER.sub("", raw[:matched.start()])
+    prefix = _CURRENCY_LABEL_PATTERN.sub(" ", prefix)
+    label = prefix.strip(" ：:元")
     if len(label) > 160:
         return None
     category = next((kind for kind, words in _CATEGORIES.items() if any(word in label for word in words)), "其他")

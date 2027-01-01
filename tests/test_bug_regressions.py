@@ -228,6 +228,26 @@ def test_expense_accepts_compound_cny_suffix(text, amount, currency):
     assert parsed["items"][0]["currency"] == currency
 
 
+@pytest.mark.parametrize("text,description,amount,currency", [
+    ("记一笔打车USD 50", "打车", 50.0, "USD"),
+    ("记一笔打车美元50", "打车", 50.0, "USD"),
+    ("记一笔打车RMB50", "打车", 50.0, "CNY"),
+    ("记一笔吃饭 人民币 50", "吃饭", 50.0, "CNY"),
+    ("记一笔打车JPY 1200", "打车", 1200.0, "JPY"),
+])
+def test_expense_description_strips_prefix_currency(text, description, amount, currency):
+    # 币种词在数字前时，不能残留进描述（旧逻辑把 RMB/美元/JPY/人民币 写进了
+    # description，如「打车RMB」「打车美」）。
+    from utils.expense_commands import parse_expense_command
+
+    parsed = parse_expense_command(text)
+    assert parsed["kind"] == "record"
+    item = parsed["items"][0]
+    assert item["description"] == description
+    assert item["amount"] == amount
+    assert item["currency"] == currency
+
+
 @pytest.mark.parametrize("text,expected", [
     ("礼拜三打车50元", "2027-01-06"),
     ("下礼拜三打车50元", "2027-01-06"),
